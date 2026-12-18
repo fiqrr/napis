@@ -10,8 +10,8 @@
   <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- html2pdf.js untuk fitur Download PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
     body {
       font-family: 'Inter', sans-serif;
@@ -20,6 +20,7 @@
       overflow-x: hidden;
     }
 
+    /* Fading halus agar foto sawit golden hour menyatu mulus ke background terang */
     .hero-img-fade {
       -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 26%, rgba(0,0,0,1) 60%, rgba(0,0,0,1) 100%);
       mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 26%, rgba(0,0,0,1) 60%, rgba(0,0,0,1) 100%);
@@ -30,6 +31,7 @@
         linear-gradient(180deg, rgba(246,248,245,0.32) 0%, rgba(246,248,245,0) 20%, rgba(246,248,245,0) 76%, #f6f8f5 100%);
     }
 
+    /* Transisi halus tombol Pelajari Lebih Lanjut */
     .btn-smooth {
       transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -71,7 +73,7 @@
   <header class="fixed top-0 inset-x-0 z-50 backdrop-blur-md bg-[#f6f8f5]/88 border-b border-emerald-900/10">
     <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
       <a href="#" class="flex items-center gap-2.5">
-        <!-- Logo Baru DigiPalm (pastikan file DIgiPalm canva_3.png satu folder dengan file HTML ini) -->
+        <!-- 1. LOGO BARU DIGIPALM -->
         <img
           src="DIgiPalm canva_3.png"
           alt="Logo DigiPalm"
@@ -91,7 +93,7 @@
     </div>
   </header>
 
-  <!-- HERO SECTION -->
+  <!-- HERO SECTION (Foto Aerial Perkebunan Kelapa Sawit Asli - Golden Hour) -->
   <section class="relative min-h-[88vh] flex items-center pt-16 overflow-hidden">
     <div class="absolute inset-0 z-0">
       <img
@@ -99,6 +101,7 @@
         alt="Perkebunan Kelapa Sawit Aerial Golden Hour"
         class="w-full h-full object-cover object-center hero-img-fade brightness-[1.06] contrast-[1.08] saturate-[1.18] sepia-[0.14]"
       />
+      <!-- Sentuhan cahaya golden hour hangat -->
       <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-amber-300/18 to-amber-400/28 pointer-events-none"></div>
       <div class="absolute inset-0 hero-golden-overlay pointer-events-none"></div>
     </div>
@@ -157,7 +160,7 @@
     </div>
   </section>
 
-  <!-- PETA SATELIT HD -->
+  <!-- PETA SATELIT HD, SEARCH LOKASI, GAMBAR POLIGON & AI DETEKSI -->
   <section id="peta-satelit" class="max-w-7xl mx-auto px-6 py-16 border-t border-emerald-900/10">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
       <div>
@@ -171,6 +174,7 @@
     </div>
 
     <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Peta Interaktif -->
       <div class="lg:col-span-8">
         <div class="rounded-2xl overflow-hidden border border-emerald-900/15 bg-white shadow-md">
           <div class="p-3 bg-white border-b border-emerald-900/10 flex flex-wrap items-center gap-2">
@@ -188,9 +192,6 @@
             <button id="btnToggleDraw" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-semibold transition">
               Mode Gambar Titik: MATI
             </button>
-            <button id="btnUndoPoint" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Hapus titik terakhir">
-              Undo Titik
-            </button>
           </div>
 
           <div class="relative w-full h-[500px]">
@@ -207,6 +208,7 @@
         </div>
       </div>
 
+      <!-- Panel Kontrol AI & Poligon -->
       <div class="lg:col-span-4 space-y-4">
         <div class="p-5 rounded-2xl bg-white border border-emerald-900/10 shadow-sm space-y-4">
           <h3 class="text-sm font-bold text-emerald-950">Kontrol Lahan & AI</h3>
@@ -265,7 +267,7 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
       <div>
         <h2 class="text-2xl sm:text-3xl font-bold text-emerald-950">Manajemen Blok Kerja</h2>
-        <p class="text-sm text-slate-600 mt-1">Data tersimpan otomatis di browser (localStorage) sehingga tidak hilang saat halaman dimuat ulang.</p>
+        <p class="text-sm text-slate-600 mt-1">Saat hasil deteksi AI diimpor, data otomatis di-reset dan dimulai dari Blok 1.</p>
       </div>
       <div class="flex items-center gap-2">
         <button id="btnResetBlocks" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
@@ -280,28 +282,34 @@
     <div id="blocksContainer" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
   </section>
 
-  <!-- NERACA, GRAFIK & EKSPOR CSV -->
+  <!-- NERACA, RINGKASAN LAHAN OTOMATIS & PEMODELAN -->
   <section id="neraca-pemodelan" class="max-w-7xl mx-auto px-6 py-16 border-t border-emerald-900/10">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
       <div>
         <h2 class="text-2xl sm:text-3xl font-bold text-emerald-950">Ringkasan Lahan & Neraca Pengembangan</h2>
         <p class="text-sm text-slate-600 mt-1">Otomatis terisi dari hasil pemindaian AI terbaru dan akumulasi blok kerja aktif.</p>
       </div>
-      <button id="btnExportCSV" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition shadow-sm">
-        Ekspor Laporan CSV
+      <!-- 2. TOMBOL DOWNLOAD PDF -->
+      <button id="btnDownloadPDF" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs transition shadow-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        Download PDF
       </button>
     </div>
 
-    <div id="scanSummaryCard" class="mb-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950">
-      <div class="font-bold mb-1">Ringkasan Hasil Deteksi Terakhir</div>
-      <p id="scanSummaryText" class="text-emerald-900/80">
-        Belum ada pemindaian baru. Gambar poligon di peta dan tekan <strong>Aktifkan AI Deteksi Tajuk</strong> untuk mengirim ringkasan lahan otomatis ke neraca ini.
-      </p>
-    </div>
+    <!-- Area yang akan diekspor ke PDF -->
+    <div id="pdfReportContent">
+      <!-- Ringkasan Otomatis dari Hasil Scan -->
+      <div id="scanSummaryCard" class="mb-6 p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-950">
+        <div class="font-bold mb-1">Ringkasan Hasil Deteksi Terakhir</div>
+        <p id="scanSummaryText" class="text-emerald-900/80">
+          Belum ada pemindaian baru. Gambar poligon di peta dan tekan <strong>Aktifkan AI Deteksi Tajuk</strong> untuk mengirim ringkasan lahan otomatis ke neraca ini.
+        </p>
+      </div>
 
-    <div class="grid lg:grid-cols-12 gap-6">
-      <div class="lg:col-span-4 space-y-6">
-        <div class="p-6 rounded-2xl bg-white border border-emerald-900/10 shadow-sm space-y-4">
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 p-6 rounded-2xl bg-white border border-emerald-900/10 shadow-sm space-y-4">
           <h3 class="text-sm font-bold text-emerald-950">Parameter Asumsi</h3>
           <div>
             <label class="text-xs font-medium text-slate-600 block mb-1">Harga TBS (Rp / kg)</label>
@@ -321,68 +329,62 @@
           </div>
         </div>
 
-        <!-- Grafik Neraca Keuangan -->
-        <div class="p-5 rounded-2xl bg-white border border-emerald-900/10 shadow-sm">
-          <h3 class="text-sm font-bold text-emerald-950 mb-3">Grafik Proyeksi Keuangan</h3>
-          <canvas id="neracaChart" height="220"></canvas>
-        </div>
-      </div>
+        <div class="lg:col-span-8 space-y-4">
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl bg-white border border-emerald-900/10 shadow-sm">
+              <div class="text-xs text-slate-500 mb-1">Total Luas Aktif</div>
+              <div id="kpiArea" class="text-2xl font-bold text-emerald-950">0 ha</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white border border-emerald-900/10 shadow-sm">
+              <div class="text-xs text-slate-500 mb-1">Proyeksi Pendapatan / Thn</div>
+              <div id="kpiRevenue" class="text-2xl font-bold text-emerald-700">Rp 0</div>
+            </div>
+            <div class="p-5 rounded-2xl bg-white border border-emerald-900/10 shadow-sm">
+              <div class="text-xs text-slate-500 mb-1">Estimasi Laba Bersih / Thn</div>
+              <div id="kpiProfit" class="text-2xl font-bold text-amber-700">Rp 0</div>
+            </div>
+          </div>
 
-      <div class="lg:col-span-8 space-y-4">
-        <div class="grid sm:grid-cols-3 gap-4">
-          <div class="p-5 rounded-2xl bg-white border border-emerald-900/10 shadow-sm">
-            <div class="text-xs text-slate-500 mb-1">Total Luas Aktif</div>
-            <div id="kpiArea" class="text-2xl font-bold text-emerald-950">0 ha</div>
+          <div class="rounded-2xl bg-white border border-emerald-900/10 shadow-sm overflow-hidden">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase font-semibold">
+                <tr>
+                  <th class="px-5 py-3">Komponen Neraca Lahan</th>
+                  <th class="px-5 py-3 text-right">Estimasi Nilai</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-emerald-900/10 text-slate-700">
+                <tr>
+                  <td class="px-5 py-3">Total Tajuk Terdeteksi (Akumulasi Blok & Scan AI)</td>
+                  <td id="rowDetected" class="px-5 py-3 text-right font-semibold text-emerald-700">0 Pokok</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3">Total Rekomendasi Tanam Sisip</td>
+                  <td id="rowSisipCount" class="px-5 py-3 text-right font-semibold text-amber-600">0 Titik</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3">Target Populasi Optimal (Standar 136 pokok/ha)</td>
+                  <td id="rowPopulasi" class="px-5 py-3 text-right font-semibold text-emerald-950">0 Pokok</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3">Proyeksi Produksi TBS Tahunan</td>
+                  <td id="rowProduksi" class="px-5 py-3 text-right font-semibold text-emerald-950">0 Ton</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3">Total Biaya Pemeliharaan Tahunan</td>
+                  <td id="rowBiayaRawat" class="px-5 py-3 text-right font-semibold text-amber-700">Rp 0</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3">Investasi Sisip (Otomatis dari Hasil Scan AI)</td>
+                  <td id="rowBiayaSisip" class="px-5 py-3 text-right font-semibold text-amber-700">Rp 0</td>
+                </tr>
+                <tr class="bg-emerald-50/70">
+                  <td class="px-5 py-3.5 font-bold text-emerald-950">Surplus / Neraca Bersih Tahunan</td>
+                  <td id="rowNet" class="px-5 py-3.5 text-right font-bold text-emerald-800">Rp 0</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div class="p-5 rounded-2xl bg-white border border-emerald-900/10 shadow-sm">
-            <div class="text-xs text-slate-500 mb-1">Proyeksi Pendapatan / Thn</div>
-            <div id="kpiRevenue" class="text-2xl font-bold text-emerald-700">Rp 0</div>
-          </div>
-          <div class="p-5 rounded-2xl bg-white border border-emerald-900/10 shadow-sm">
-            <div class="text-xs text-slate-500 mb-1">Estimasi Laba Bersih / Thn</div>
-            <div id="kpiProfit" class="text-2xl font-bold text-amber-700">Rp 0</div>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-emerald-900/10 shadow-sm overflow-hidden">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-emerald-50 text-emerald-900 text-xs uppercase font-semibold">
-              <tr>
-                <th class="px-5 py-3">Komponen Neraca Lahan</th>
-                <th class="px-5 py-3 text-right">Estimasi Nilai</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-emerald-900/10 text-slate-700">
-              <tr>
-                <td class="px-5 py-3">Total Tajuk Terdeteksi (Akumulasi Blok & Scan AI)</td>
-                <td id="rowDetected" class="px-5 py-3 text-right font-semibold text-emerald-700">0 Pokok</td>
-              </tr>
-              <tr>
-                <td class="px-5 py-3">Total Rekomendasi Tanam Sisip</td>
-                <td id="rowSisipCount" class="px-5 py-3 text-right font-semibold text-amber-600">0 Titik</td>
-              </tr>
-              <tr>
-                <td class="px-5 py-3">Target Populasi Optimal (Standar 136 pokok/ha)</td>
-                <td id="rowPopulasi" class="px-5 py-3 text-right font-semibold text-emerald-950">0 Pokok</td>
-              </tr>
-              <tr>
-                <td class="px-5 py-3">Proyeksi Produksi TBS Tahunan</td>
-                <td id="rowProduksi" class="px-5 py-3 text-right font-semibold text-emerald-950">0 Ton</td>
-              </tr>
-              <tr>
-                <td class="px-5 py-3">Total Biaya Pemeliharaan Tahunan</td>
-                <td id="rowBiayaRawat" class="px-5 py-3 text-right font-semibold text-amber-700">Rp 0</td>
-              </tr>
-              <tr>
-                <td class="px-5 py-3">Investasi Sisip (Otomatis dari Hasil Scan AI)</td>
-                <td id="rowBiayaSisip" class="px-5 py-3 text-right font-semibold text-amber-700">Rp 0</td>
-              </tr>
-              <tr class="bg-emerald-50/70">
-                <td class="px-5 py-3.5 font-bold text-emerald-950">Surplus / Neraca Bersih Tahunan</td>
-                <td id="rowNet" class="px-5 py-3.5 text-right font-bold text-emerald-800">Rp 0</td>
-              </tr>
-            </tbody>
-          </table>
         </div>
       </div>
     </div>
@@ -393,7 +395,7 @@
   </footer>
 
   <script>
-    /* 1. PETA SATELIT HD */
+    /* 1. PETA SATELIT HD (Google Satellite Tiles - Zoom hingga level 21) */
     const satMap = L.map('satMap', { center: [0.5071, 101.4478], zoom: 17, maxZoom: 21 });
     L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
       maxZoom: 21,
@@ -428,7 +430,7 @@
       }
     });
 
-    /* 2. GAMBAR POLIGON & UNDO TITIK */
+    /* 2. GAMBAR POLIGON / TITIK LAHAN & HITUNG LUAS */
     let drawMode = false;
     let polyPoints = [];
     let drawPolygon = null;
@@ -461,19 +463,6 @@
       return inside;
     }
 
-    function redrawPolygon() {
-      vertexLayer.clearLayers();
-      if (drawPolygon) { satMap.removeLayer(drawPolygon); drawPolygon = null; }
-      polyPoints.forEach(pt => {
-        L.circleMarker(pt, { radius: 5, color: '#ffffff', weight: 2, fillColor: '#d97706', fillOpacity: 1 }).addTo(vertexLayer);
-      });
-      if (polyPoints.length >= 2) {
-        drawPolygon = L.polygon(polyPoints, { color: '#f59e0b', weight: 2.5, fillColor: '#fbbf24', fillOpacity: 0.16 }).addTo(satMap);
-      }
-      lastPolyHa = calcPolygonAreaHa(polyPoints);
-      document.getElementById('polyAreaDisplay').textContent = `${lastPolyHa.toFixed(2)} ha`;
-    }
-
     const btnToggleDraw = document.getElementById('btnToggleDraw');
     btnToggleDraw.addEventListener('click', () => {
       drawMode = !drawMode;
@@ -490,14 +479,13 @@
     satMap.on('click', e => {
       if (!drawMode) return;
       polyPoints.push(e.latlng);
-      redrawPolygon();
-    });
-
-    document.getElementById('btnUndoPoint').addEventListener('click', () => {
-      if (polyPoints.length > 0) {
-        polyPoints.pop();
-        redrawPolygon();
+      L.circleMarker(e.latlng, { radius: 5, color: '#ffffff', weight: 2, fillColor: '#d97706', fillOpacity: 1 }).addTo(vertexLayer);
+      if (drawPolygon) satMap.removeLayer(drawPolygon);
+      if (polyPoints.length >= 2) {
+        drawPolygon = L.polygon(polyPoints, { color: '#f59e0b', weight: 2.5, fillColor: '#fbbf24', fillOpacity: 0.16 }).addTo(satMap);
       }
+      lastPolyHa = calcPolygonAreaHa(polyPoints);
+      document.getElementById('polyAreaDisplay').textContent = `${lastPolyHa.toFixed(2)} ha`;
     });
 
     function resetMapDetection() {
@@ -524,7 +512,7 @@
       document.getElementById('spacingVal').textContent = parseFloat(e.target.value).toFixed(1) + ' m';
     });
 
-    /* 3. DETEKSI AI */
+    /* 3. DETEKSI MENYELURUH 100% POLIGON + AUTO SYNC KE NERACA */
     document.getElementById('btnRunAI').addEventListener('click', () => {
       const overlay = document.getElementById('scanOverlay');
       overlay.classList.remove('hidden');
@@ -585,64 +573,27 @@
       }, 850);
     });
 
-    /* 4. BLOK KERJA + LOCALSTORAGE + CHART.JS + EKSPOR CSV */
-    const STORAGE_KEY = 'digipalm_blocks_v1';
-    const defaultBlocks = [
+    /* 4. BLOK KERJA DINAMIS (AUTO RESET DARI BLOK 1 SAAT IMPOR DATA BARU) */
+    let blocks = [
       { id: 1, name: 'Blok A1 — Utara', area: 14.5, trees: 0, sisip: 0, status: 'Aktif' },
       { id: 2, name: 'Blok A2 — Timur', area: 18.2, trees: 0, sisip: 0, status: 'Aktif' },
       { id: 3, name: 'Blok B1 — Selatan', area: 11.8, trees: 0, sisip: 0, status: 'Peremajaan' }
     ];
-
-    let savedData = null;
-    try { savedData = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) {}
-    let blocks = savedData && Array.isArray(savedData.blocks) ? savedData.blocks : defaultBlocks;
-    let nextId = savedData && savedData.nextId ? savedData.nextId : 4;
-    let hasImportedNewData = savedData ? !!savedData.hasImportedNewData : false;
-
-    function saveBlocks() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ blocks, nextId, hasImportedNewData }));
-    }
-
-    let neracaChart = null;
-    function updateChart(revenue, totalCost, net) {
-      const ctx = document.getElementById('neracaChart').getContext('2d');
-      const dataValues = [revenue / 1e6, totalCost / 1e6, net / 1e6];
-      if (neracaChart) {
-        neracaChart.data.datasets[0].data = dataValues;
-        neracaChart.update();
-      } else {
-        neracaChart = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: ['Pendapatan', 'Total Biaya', 'Laba Bersih'],
-            datasets: [{
-              label: 'Rp Juta / Thn',
-              data: dataValues,
-              backgroundColor: ['#10b981', '#f59e0b', '#047857'],
-              borderRadius: 8
-            }]
-          },
-          options: {
-            responsive: true,
-            plugins: { legend: { display: false } },
-            scales: {
-              y: { beginAtZero: true, ticks: { callback: v => v.toLocaleString('id-ID') + ' Jt' } }
-            }
-          }
-        });
-      }
-    }
+    let nextId = 4;
+    let hasImportedNewData = false;
 
     document.getElementById('btnSavePolyToBlock').addEventListener('click', () => {
       if (lastPolyHa <= 0) {
         alert('Gambar minimal 3 titik poligon di peta terlebih dahulu.');
         return;
       }
+
       if (!hasImportedNewData) {
         blocks = [];
         nextId = 1;
         hasImportedNewData = true;
       }
+
       const newBlockNumber = nextId++;
       blocks.push({
         id: newBlockNumber,
@@ -652,8 +603,8 @@
         sisip: lastSisipCount,
         status: 'Aktif'
       });
+
       resetMapDetection();
-      saveBlocks();
       renderBlocks();
       document.getElementById('blok-kerja').scrollIntoView({ behavior: 'smooth' });
     });
@@ -663,7 +614,6 @@
       nextId = 1;
       hasImportedNewData = true;
       resetMapDetection();
-      saveBlocks();
       renderBlocks();
     });
 
@@ -702,23 +652,7 @@
       document.getElementById('rowBiayaRawat').textContent = formatRp(biayaRawat);
       document.getElementById('rowBiayaSisip').textContent = formatRp(biayaSisip);
       document.getElementById('rowNet').textContent = formatRp(net);
-
-      updateChart(revenue, biayaRawat + biayaSisip, net);
     }
-
-    document.getElementById('btnExportCSV').addEventListener('click', () => {
-      let csv = 'Nama Blok,Luas (ha),Tajuk Terdeteksi,Titik Sisip,Status\n';
-      blocks.forEach(b => {
-        csv += `"${b.name}",${b.area},${b.trees},${b.sisip},"${b.status}"\n`;
-      });
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'laporan_neraca_digipalm.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    });
 
     function renderBlocks() {
       const c = document.getElementById('blocksContainer');
@@ -768,7 +702,6 @@
           const blk = blocks.find(x => x.id === Number(e.target.dataset.id));
           if (blk) {
             blk[e.target.dataset.field] = e.target.dataset.field === 'area' ? parseFloat(e.target.value) || 0 : e.target.value;
-            saveBlocks();
             updateNeraca();
           }
         });
@@ -776,7 +709,6 @@
       document.querySelectorAll('[data-del]').forEach(btn => {
         btn.addEventListener('click', e => {
           blocks = blocks.filter(x => x.id !== Number(e.currentTarget.dataset.del));
-          saveBlocks();
           renderBlocks();
         });
       });
@@ -786,12 +718,24 @@
     document.getElementById('btnAddBlock').addEventListener('click', () => {
       const n = nextId++;
       blocks.push({ id: n, name: `Blok ${n}`, area: 10.0, trees: 0, sisip: 0, status: 'Pengembangan' });
-      saveBlocks();
       renderBlocks();
     });
 
     ['inpPrice', 'inpYield', 'inpCostHa', 'inpSeedCost'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateNeraca);
+    });
+
+    /* 5. FITUR DOWNLOAD PDF */
+    document.getElementById('btnDownloadPDF').addEventListener('click', () => {
+      const element = document.getElementById('pdfReportContent');
+      const opt = {
+        margin:       0.5,
+        filename:     'Laporan_Neraca_DigiPalm.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'in', format: 'a4', orientation: 'landscape' }
+      };
+      html2pdf().set(opt).from(element).save();
     });
 
     renderBlocks();

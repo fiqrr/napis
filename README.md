@@ -59,6 +59,13 @@
       --gold: #C5A56A;
       --gold-light: #DFC797;
       --gold-deep: #8E713F;
+      /* Motion Design System Tokens */
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+      --dur-fast: 180ms;
+      --dur-base: 260ms;
+      --dur-panel: 320ms;
+      --dur-image: 300ms;
     }
 
     * { box-sizing: border-box; }
@@ -73,14 +80,15 @@
 
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* View Transitions (300ms ease, zero delay) */
+    /* View & Tab Panel Transitions (GPU-Accelerated) */
     .view-panel {
-      transition: opacity 300ms ease, transform 300ms ease;
+      transition: opacity var(--dur-panel) var(--ease-out-expo), transform var(--dur-panel) var(--ease-out-expo);
+      will-change: opacity, transform;
     }
     .view-hidden {
       display: none;
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(10px);
     }
     .view-active {
       display: block;
@@ -88,11 +96,104 @@
       transform: translateY(0);
     }
 
-    /* Fast & Crisp Scroll Reveal (280-340ms, 0ms delay) */
+    @keyframes dpPanelIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel-enter {
+      animation: dpPanelIn var(--dur-base) var(--ease-out-expo) both;
+    }
+
+    /* Universal Button & Interactive Control Motion */
+    button, a[href], label.cursor-pointer {
+      transition:
+        transform var(--dur-fast) var(--ease-standard),
+        background-color var(--dur-fast) var(--ease-standard),
+        border-color var(--dur-fast) var(--ease-standard),
+        color var(--dur-fast) var(--ease-standard),
+        box-shadow var(--dur-base) var(--ease-standard),
+        opacity var(--dur-fast) var(--ease-standard);
+    }
+    button:not(:disabled):active,
+    label.cursor-pointer:active {
+      transform: scale(0.98);
+    }
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Authentic Loading Spinner State for Async Actions */
+    @keyframes dpSpin {
+      to { transform: rotate(360deg); }
+    }
+    .is-loading {
+      position: relative;
+      pointer-events: none;
+      opacity: 0.88;
+    }
+    .is-loading::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      display: inline-block;
+      margin-right: 6px;
+      vertical-align: -2px;
+      animation: dpSpin 650ms linear infinite;
+    }
+
+    /* Subtle Card Hover Elevation */
+    .dp-card-hover {
+      transition: transform var(--dur-base) var(--ease-out-expo), box-shadow var(--dur-base) var(--ease-out-expo), border-color var(--dur-fast) var(--ease-standard);
+    }
+    .dp-card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -12px rgba(26, 47, 36, 0.14);
+      border-color: rgba(197, 165, 106, 0.55);
+    }
+
+    /* Smooth Modal Entrance & Exit */
+    .dp-modal-backdrop {
+      opacity: 0;
+      transition: opacity var(--dur-fast) var(--ease-standard);
+    }
+    .dp-modal-backdrop.is-open {
+      opacity: 1;
+    }
+    .dp-modal-panel {
+      opacity: 0;
+      transform: scale(0.97) translateY(6px);
+      transition: opacity var(--dur-base) var(--ease-out-expo), transform var(--dur-base) var(--ease-out-expo);
+    }
+    .dp-modal-backdrop.is-open .dp-modal-panel {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    /* Mobile Navigation Drawer */
+    .dp-mobile-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows var(--dur-base) var(--ease-out-expo);
+    }
+    .dp-mobile-drawer.is-open {
+      grid-template-rows: 1fr;
+    }
+    .dp-mobile-drawer > div {
+      overflow: hidden;
+    }
+
+    /* Fast & Crisp Scroll Reveal (280-320ms, 0ms delay) */
     .reveal {
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity var(--dur-panel) var(--ease-out-expo), transform var(--dur-panel) var(--ease-out-expo);
     }
     .reveal.is-visible {
       opacity: 1;
@@ -132,6 +233,13 @@
       mask-image: radial-gradient(ellipse 95% 92% at 50% 50%, #000 70%, transparent 100%);
     }
 
+    .blend-banner-strip {
+      position: relative;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
+      mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
+    }
+
     .blend-footer-horizon {
       position: relative;
       overflow: hidden;
@@ -140,8 +248,23 @@
     }
 
     .golden-photo {
-      filter: contrast(1.03) saturate(1.06) brightness(0.98);
-      transition: opacity 300ms ease;
+      filter: contrast(1.03) saturate(0.97) brightness(0.99);
+      opacity: 0;
+      transition: opacity var(--dur-image) var(--ease-standard);
+    }
+    .golden-photo.is-loaded {
+      opacity: 1;
+    }
+
+    /* Smooth Chart & Allocation Bar Transitions */
+    .dp-alloc-bar {
+      transition: width var(--dur-panel) var(--ease-out-expo);
+    }
+    .dp-svg-bar {
+      transition: opacity var(--dur-fast) var(--ease-standard);
+    }
+    .dp-svg-bar:hover {
+      opacity: 0.85;
     }
 
     /* MapLibre 3D Globe Container */
@@ -229,36 +352,49 @@
 <body class="bg-cream text-sageDeep selection:bg-gold/30 selection:text-sageDeep">
 
   <!-- =========================================================
-       STICKY GLASSMORPHIC TOP NAVIGATION
+       TOP NAVIGATION HEADER
   ========================================================= -->
-  <header class="sticky top-0 z-40 bg-cream/85 backdrop-blur-md border-b border-creamLine">
+  <header class="sticky top-0 z-40 border-b border-creamLine/80 bg-cream/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
       <a href="#beranda" onclick="navigateLandingSection(event, 'beranda')" class="flex items-center gap-2.5 shrink-0">
-        <span class="w-9 h-9 rounded-xl bg-sageDeep flex items-center justify-center border border-gold/40 shadow-sm">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="3.5" y="3.5" width="17" height="17" rx="4" stroke="#C5A56A" stroke-width="1.4" />
-            <path d="M8.5 16.5V7.5H12.2C14.7 7.5 16.2 9.1 16.2 12C16.2 14.9 14.7 16.5 12.2 16.5H8.5Z" stroke="#F7F5EF" stroke-width="1.6" stroke-linejoin="round" />
-            <circle cx="12" cy="12" r="1.4" fill="#C5A56A" />
+        <span class="w-8 h-8 rounded-xl bg-sageDeep flex items-center justify-center shadow-sm border border-gold/40">
+          <svg class="w-4 h-4 text-goldLight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21V9m0 0c0-3.5 2.5-6 6-6-1 3.5-3.5 6-6 6zm0 0c0-3.5-2.5-6-6-6 1 3.5 3.5 6 6 6z" />
           </svg>
         </span>
-        <div class="leading-tight">
-          <span class="font-serif text-2xl tracking-tight text-sageDeep block">DigiPalm</span>
-          <span class="text-[10px] uppercase tracking-[0.18em] text-sageMuted block -mt-1">3D Geospatial Agronomy</span>
-        </div>
+        <span class="font-serif text-2xl tracking-tight text-sageDeep leading-none">DigiPalm</span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-sageMuted">
+      <nav class="hidden md:flex items-center gap-6 text-xs font-medium text-sageMuted">
         <a href="#profil" onclick="navigateLandingSection(event, 'profil')" class="hover:text-sageDeep transition">Profil</a>
         <a href="#kegunaan" onclick="navigateLandingSection(event, 'kegunaan')" class="hover:text-sageDeep transition">Kegunaan</a>
         <a href="#pemetaan" onclick="navigateLandingSection(event, 'pemetaan')" class="hover:text-sageDeep transition">Globe 3D</a>
+        <a href="#deteksi-ai" onclick="navigateLandingSection(event, 'deteksi-ai')" class="hover:text-sageDeep transition">Deteksi AI</a>
+        <a href="#analitik" onclick="navigateLandingSection(event, 'analitik')" class="hover:text-sageDeep transition">Neraca Kas</a>
         <a href="#alur" onclick="navigateLandingSection(event, 'alur')" class="hover:text-sageDeep transition">Alur Kerja</a>
-        <a href="#pengguna" onclick="navigateLandingSection(event, 'pengguna')" class="hover:text-sageDeep transition">Pengguna</a>
       </nav>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="mobileMenuBtn" type="button" onclick="toggleMobileDrawer()" aria-label="Buka Menu Navigasi" class="md:hidden p-2 rounded-full border border-creamLine text-sageDeep hover:border-gold">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
         <button id="navSwitchBtn" type="button" onclick="toggleMainView()" class="px-4 py-2 rounded-full bg-sageDeep text-cream text-xs font-semibold hover:bg-sageMid transition shadow-sm">
           Buka Ruang Pemetaan 3D
         </button>
+      </div>
+    </div>
+
+    <!-- Smooth Mobile Drawer -->
+    <div id="mobileNavDrawer" class="dp-mobile-drawer md:hidden border-t border-creamLine/70 bg-creamCard/95 backdrop-blur-md">
+      <div class="px-5 py-3 flex flex-col gap-2 text-xs font-medium text-sageMuted">
+        <a href="#profil" onclick="toggleMobileDrawer(false); navigateLandingSection(event, 'profil')" class="py-1.5 hover:text-sageDeep">Profil &amp; Filosofi</a>
+        <a href="#kegunaan" onclick="toggleMobileDrawer(false); navigateLandingSection(event, 'kegunaan')" class="py-1.5 hover:text-sageDeep">Kegunaan Utama</a>
+        <a href="#pemetaan" onclick="toggleMobileDrawer(false); navigateLandingSection(event, 'pemetaan')" class="py-1.5 hover:text-sageDeep">Eksplorasi Globe 3D</a>
+        <a href="#deteksi-ai" onclick="toggleMobileDrawer(false); navigateLandingSection(event, 'deteksi-ai')" class="py-1.5 hover:text-sageDeep">Deteksi Tajuk AI</a>
+        <a href="#analitik" onclick="toggleMobileDrawer(false); navigateLandingSection(event, 'analitik')" class="py-1.5 hover:text-sageDeep">Neraca Kas &amp; Ekspansi</a>
+        <a href="#alur" onclick="toggleMobileDrawer(false); navigateLandingSection(event, 'alur')" class="py-1.5 hover:text-sageDeep">Alur Kerja</a>
       </div>
     </div>
   </header>
@@ -314,13 +450,15 @@
           </div>
         </div>
 
-        <!-- Hero Golden Hour Photography (Soft Feathered Blending) -->
+        <!-- Hero Golden Hour Photography (Soft Feathered Blending, Permanent Locked Asset) -->
         <div class="lg:col-span-6">
           <div class="blend-hero aspect-[16/11] w-full">
             <img
               id="photo-hero"
+              data-asset-id="hero-plantation"
               src="9e4a8f8d.jpeg"
-              onerror="this.onerror=null;this.src='https://placehold.co/1600x1100/1A2F24/DFC797?text=Perkebunan+Kelapa+Sawit+Golden+Hour';"
+              width="1200"
+              height="825"
               alt="Lanskap perkebunan kelapa sawit Indonesia saat golden hour pagi berkabut"
               loading="eager"
               fetchpriority="high"
@@ -338,8 +476,10 @@
           <div class="blend-soft-left aspect-[4/3] w-full">
             <img
               id="photo-profil"
+              data-asset-id="about-avenue"
               src="dd35b10f.jpeg"
-              onerror="this.onerror=null;this.src='https://placehold.co/1400x1050/2F4A3B/F7F5EF?text=Lorong+Perkebunan+Sawit+Pagi';"
+              width="960"
+              height="720"
               alt="Lorong barisan pohon kelapa sawit terawat dengan cahaya matahari pagi"
               loading="lazy"
               class="w-full h-full object-cover golden-photo"
@@ -381,31 +521,31 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 reveal">
-            <article class="p-5 rounded-2xl bg-creamCard border border-creamLine space-y-2">
+            <article class="dp-card-hover p-5 rounded-2xl bg-creamCard border border-creamLine space-y-2">
               <div class="text-[11px] font-semibold text-goldDeep">01 · Batas &amp; Blok 3D</div>
               <h3 class="font-serif text-2xl text-sageDeep">Pemetaan Batas Lahan &amp; Blok Numerik</h3>
               <p class="text-xs text-sageMuted leading-relaxed">Digitasi poligon batas kebun langsung di atas Globe 3D dan pembagian blok kerja numerik (Blok 01, Blok 02, dst.) dengan perhitungan luas (Ha &amp; m&sup2;) serta keliling geodesik aktual.</p>
             </article>
 
-            <article class="p-5 rounded-2xl bg-creamCard border border-creamLine space-y-2">
+            <article class="dp-card-hover p-5 rounded-2xl bg-creamCard border border-creamLine space-y-2">
               <div class="text-[11px] font-semibold text-goldDeep">02 · Sensus &amp; AI CV</div>
               <h3 class="font-serif text-2xl text-sageDeep">Deteksi Tajuk Sawit Otomatis &amp; WGS84</h3>
               <p class="text-xs text-sageMuted leading-relaxed">Jalankan deteksi tajuk sawit terkalibrasi langsung dari citra satelit/orthophoto drone menggunakan Multi-Skala DoG + tekstur pelepah bintang, atau hubungkan model ONNX/REST API.</p>
             </article>
 
-            <article class="p-5 rounded-2xl bg-creamCard border border-creamLine space-y-2">
+            <article class="dp-card-hover p-5 rounded-2xl bg-creamCard border border-creamLine space-y-2">
               <div class="text-[11px] font-semibold text-goldDeep">03 · Analisis Jarak</div>
               <h3 class="font-serif text-2xl text-sageDeep">Jarak Lapangan &amp; Estimasi Sisip</h3>
               <p class="text-xs text-sageMuted leading-relaxed">Menghitung jarak tetangga terdekat secara geodesik dari titik aktual, lalu mengevaluasi optimalitas lahan dan estimasi pohon sisip terhadap acuan 9,0 m &times; 9,0 m (143 pokok/Ha).</p>
             </article>
 
-            <article class="p-5 rounded-2xl bg-creamCard border border-creamLine space-y-2">
+            <article class="dp-card-hover p-5 rounded-2xl bg-creamCard border border-creamLine space-y-2">
               <div class="text-[11px] font-semibold text-goldDeep">04 · Geodesi &amp; Neraca</div>
               <h3 class="font-serif text-2xl text-sageDeep">Pengukur Jarak &amp; Neraca Lahan</h3>
               <p class="text-xs text-sageMuted leading-relaxed">Alat ukur jarak geodesik (Ruler) untuk jalan/parit serta pencatatan neraca lahan operasional (infrastruktur, konservasi/HCV, dan luas efektif tanam).</p>
             </article>
 
-            <article class="sm:col-span-2 p-5 rounded-2xl bg-creamCard border border-creamLine space-y-2">
+            <article class="dp-card-hover sm:col-span-2 p-5 rounded-2xl bg-creamCard border border-creamLine space-y-2">
               <div class="text-[11px] font-semibold text-goldDeep">05 · Validasi &amp; Pelaporan</div>
               <h3 class="font-serif text-2xl text-sageDeep">Audit Kualitas Citra, Staging &amp; Ekspor Lengkap</h3>
               <p class="text-xs text-sageMuted leading-relaxed">Pemeriksaan GSD, tutupan awan, dan ketajaman citra sebelum deteksi, verifikasi manusia pada lapisan Staging, evaluasi akurasi Ground Truth (Precision/Recall/F1), serta ekspor PDF, GeoJSON, CSV, dan anotasi dataset YOLO.</p>
@@ -416,8 +556,10 @@
             <div class="blend-soft-panel aspect-[4/5] w-full">
               <img
                 id="photo-kegunaan"
+                data-asset-id="features-fronds"
                 src="cffc1976.jpeg"
-                onerror="this.onerror=null;this.src='https://placehold.co/1200x1500/1A2F24/DFC797?text=Tandan+Buah+Segar+Kelapa+Sawit';"
+                width="800"
+                height="1000"
                 alt="Detail pelepah dan tandan buah segar kelapa sawit pada cahaya golden hour"
                 loading="lazy"
                 class="w-full h-full object-cover golden-photo"
@@ -434,20 +576,20 @@
         <div class="lg:col-span-6 space-y-5 reveal">
           <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-goldDeep">Eksplorasi Globe Bumi 3D</span>
           <h2 class="font-serif text-3xl sm:text-4xl text-sageDeep leading-tight">
-            Navigasi Globe 3D Halus, Deteksi Tajuk Sawit Terkalibrasi
+            Navigasi Globe 3D Halus, Pemetaan Batas Presisi
           </h2>
           <p class="text-sm text-sageMuted leading-relaxed">
-            Didukung oleh <strong>MapLibre GL JS 3D Globe</strong>, Anda dapat memutar bola bumi, mengatur kemiringan kamera 3D, lalu beralih otomatis ke sudut tegak lurus (2D nadir) saat menggambar batas kebun dan menjalankan deteksi tajuk sawit.
+            Didukung oleh <strong>MapLibre GL JS 3D Globe</strong>, Anda dapat memutar bola bumi, mengatur kemiringan kamera 3D, lalu beralih otomatis ke sudut tegak lurus (2D nadir) saat menggambar batas kebun dan mengukur jarak jalan koleksi.
           </p>
 
           <div class="space-y-3">
-            <div class="p-4 rounded-2xl bg-cream border border-creamLine">
+            <div class="dp-card-hover p-4 rounded-2xl bg-cream border border-creamLine">
               <div class="text-xs font-semibold text-sageDeep">Globe 3D Langsung Aktif (Tanpa Kunci API)</div>
               <p class="text-xs text-sageMuted mt-1 leading-relaxed">Dilengkapi kontrol Orbit/Stop, peralihan 3D/2D, lapisan Satelit Esri, Sentinel-2, Peta Standar, serta indikator GSD dan batas resolusi citra yang transparan.</p>
             </div>
-            <div class="p-4 rounded-2xl bg-cream border border-creamLine">
-              <div class="text-xs font-semibold text-sageDeep">Deteksi Otomatis Satu Klik + Opsi Orthophoto Drone</div>
-              <p class="text-xs text-sageMuted mt-1 leading-relaxed">Mendeteksi tajuk sawit langsung dari citra satelit area poligon Anda atau dari orthophoto GeoTIFF/drone beresolusi tinggi, lengkap dengan verifikasi sebelum disimpan.</p>
+            <div class="dp-card-hover p-4 rounded-2xl bg-cream border border-creamLine">
+              <div class="text-xs font-semibold text-sageDeep">Kanvas Bersih &amp; Akurasi Geodesik</div>
+              <p class="text-xs text-sageMuted mt-1 leading-relaxed">Tanpa data demo dan tanpa penjarakan manual—setiap batas blok dan titik pohon langsung tercatat dalam koordinat WGS84 asli.</p>
             </div>
           </div>
         </div>
@@ -456,9 +598,86 @@
           <div class="blend-soft-panel aspect-[16/10] w-full">
             <img
               id="photo-pemetaan"
+              data-asset-id="mapping-aerial"
               src="8078e899.jpeg"
-              onerror="this.onerror=null;this.src='https://placehold.co/1600x1000/2F4A3B/DFC797?text=Foto+Udara+Blok+Perkebunan+Sawit';"
+              width="1200"
+              height="750"
               alt="Foto udara blok perkebunan kelapa sawit dan jalan koleksi saat golden hour"
+              loading="lazy"
+              class="w-full h-full object-cover golden-photo"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETEKSI TAJUK AI (#deteksi-ai) — ASET PERMANEN #5 -->
+    <section id="deteksi-ai" class="border-t border-creamLine py-16 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-6 reveal order-2 lg:order-1">
+          <div class="blend-soft-panel aspect-[16/11] w-full">
+            <img
+              id="photo-ai"
+              data-asset-id="ai-nadir-crowns"
+              src="fba7c936.jpeg"
+              width="1200"
+              height="825"
+              alt="Citra udara tegak lurus 90 derajat tajuk bintang pohon kelapa sawit untuk deteksi AI"
+              loading="lazy"
+              class="w-full h-full object-cover golden-photo"
+            />
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-5 reveal order-1 lg:order-2">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-goldDeep">AI Computer Vision Terkalibrasi</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-sageDeep leading-tight">
+            Identifikasi Pusat Tajuk Sawit dari Perspektif Udara
+          </h2>
+          <p class="text-sm text-sageMuted leading-relaxed">
+            Dirancang khusus untuk struktur tajuk bintang <em>Elaeis guineensis</em>. Dengan satu klik <strong>Deteksi Pohon Sawit</strong>, sistem memeriksa kejelasan citra (GSD, awan, ketajaman), menjalankan deteksi Multi-Skala DoG + tekstur pelepah radial, dan memverifikasi setiap titik sebelum masuk inventarisasi.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-creamCard border border-creamLine">
+              <div class="font-semibold text-sageDeep">Verifikasi Staging</div>
+              <p class="text-[11px] text-sageMuted mt-1">Tinjau pohon satu per satu, geser posisi di Globe 3D, atau hapus sebelum disimpan.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-creamCard border border-creamLine">
+              <div class="font-semibold text-sageDeep">Siap Drone &amp; ONNX</div>
+              <p class="text-[11px] text-sageMuted mt-1">Mendukung GeoTIFF drone, kalibrasi 2-titik, bobot model <code>.onnx</code>, dan REST API.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALITIK & NERACA KAS (#analitik) — ASET PERMANEN #6 -->
+    <section id="analitik" class="border-t border-creamLine py-16 lg:py-24 bg-creamCard/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div class="lg:col-span-6 space-y-5 reveal">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-goldDeep">Neraca Kas &amp; Strategi Ekspansi</span>
+          <h2 class="font-serif text-3xl sm:text-4xl text-sageDeep leading-tight">
+            Dari Data Pohon Lapangan ke Keputusan Ekonomi yang Sehat
+          </h2>
+          <p class="text-sm text-sageMuted leading-relaxed">
+            Luas blok, jumlah pohon terverifikasi, dan kebutuhan sisip langsung terhubung ke kalkulator <strong>Neraca Kas</strong>. Hitung omzet TBS, biaya perawatan tetap &amp; variabel, R/C Ratio, Titik Impas (BEP), hingga prioritas ekspansi antara tanam sisip, intensifikasi perawatan, atau tambah lahan baru.
+          </p>
+          <div class="pt-1">
+            <button type="button" onclick="switchMainView('dashboard'); switchWorkspaceTab('cash');" class="px-5 py-2.5 rounded-full bg-sageDeep text-cream text-xs font-semibold hover:bg-sageMid shadow-sm">
+              Buka Neraca Kas &amp; Saran Ekspansi &rarr;
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 reveal">
+          <div class="blend-soft-left aspect-[16/10] w-full">
+            <img
+              id="photo-analitik"
+              data-asset-id="analytics-harvest-tph"
+              src="035d301a.jpeg"
+              width="1200"
+              height="750"
+              alt="Tempat Pengumpulan Hasil panen tandan buah segar kelapa sawit pada cahaya golden hour"
               loading="lazy"
               class="w-full h-full object-cover golden-photo"
             />
@@ -530,11 +749,16 @@
     <!-- FOOTER WITH MINIMAL PANORAMIC GOLDEN HOUR HORIZON -->
     <footer class="border-t border-creamLine pt-10 pb-10 bg-creamCard">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <!-- FOOTER WITH MINIMAL PANORAMIC GOLDEN HOUR HORIZON (PERMANENT LOCKED ASSET) -->
+    <footer class="border-t border-creamLine pt-10 pb-10 bg-creamCard">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div class="blend-footer-horizon h-24 sm:h-28 w-full rounded-xl">
           <img
             id="photo-footer"
+            data-asset-id="footer-horizon"
             src="2114fd1f.jpeg"
-            onerror="this.onerror=null;this.src='https://placehold.co/1800x260/1A2F24/DFC797?text=Cakrawala+Perkebunan+DigiPalm';"
+            width="1400"
+            height="220"
             alt="Cakrawala perkebunan kelapa sawit saat senja golden hour"
             loading="lazy"
             class="w-full h-full object-cover object-center golden-photo"
@@ -548,9 +772,6 @@
             <span>Pemetaan Geospasial 3D &amp; Sensus Pohon Kelapa Sawit</span>
           </div>
           <div class="flex flex-wrap items-center gap-3">
-            <button type="button" onclick="openPhotoModal()" class="text-[11px] text-sageMuted hover:text-sageDeep underline underline-offset-4 transition">
-              Kustomisasi Foto Lokal
-            </button>
             <button type="button" onclick="switchMainView('dashboard')" class="px-4 py-1.5 rounded-full bg-sageDeep text-cream hover:bg-sageMid transition font-semibold">
               Masuk Ruang Pemetaan 3D &rarr;
             </button>
@@ -737,7 +958,20 @@
       <aside class="lg:col-span-5 xl:col-span-4 space-y-4">
 
         <!-- PRIMARY ONE-CLICK AI CARD -->
-        <div class="rounded-2xl bg-creamCard border border-creamLine p-5 space-y-4 shadow-sm">
+        <div class="rounded-2xl bg-creamCard border border-creamLine overflow-hidden shadow-sm">
+          <!-- Subtle Blended Nadir Canopy Strip (Permanent Asset #5) -->
+          <div class="blend-banner-strip h-20 w-full">
+            <img
+              data-asset-id="ai-nadir-crowns"
+              src="fba7c936.jpeg"
+              width="640"
+              height="160"
+              alt="Perspektif udara tajuk kelapa sawit untuk analisis AI"
+              loading="lazy"
+              class="w-full h-full object-cover object-center golden-photo"
+            />
+          </div>
+          <div class="p-5 pt-2 space-y-4">
           <!-- Guided 3-Step Strip -->
           <div class="grid grid-cols-3 gap-1.5 text-[10px] font-semibold text-center">
             <div id="guideStep-1" class="py-1.5 px-2 rounded-xl bg-sageTint text-sageDeep">1. Gambar Batas</div>
@@ -841,6 +1075,7 @@
               </div>
             </div>
           </div>
+          </div>
         </div>
 
         <!-- AUTOMATIC ESTATE SUMMARY & NUMERIC BLOCKS -->
@@ -922,50 +1157,60 @@
          TAB 2: NERACA KAS, KALIBRASI EKONOMI & SARAN EKSPANSI
     ========================================================= -->
     <section id="wsPanel-cash" class="hidden max-w-[1600px] mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <!-- Scope Header & Sync Status -->
-      <div class="rounded-2xl bg-creamCard border border-creamLine p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
-        <div class="space-y-1">
-          <div class="text-[10px] uppercase tracking-[0.2em] text-goldDeep font-semibold">Ilmu Ekonomi Usaha Tani Kelapa Sawit</div>
-          <h2 class="font-serif text-3xl text-sageDeep leading-tight">Neraca Kas, Efisiensi Biaya &amp; Saran Ekspansi</h2>
-          <p class="text-xs text-sageMuted">Seluruh perhitungan pendapatan TBS, pengeluaran perawatan, titik impas (BEP), dan rekomendasi ekspansi dikalibrasi otomatis dari data kebun Anda.</p>
+      <!-- Scope Header & Sync Status with Blended Golden Hour Harvest Banner (Permanent Asset #6) -->
+      <div class="rounded-2xl bg-creamCard border border-creamLine overflow-hidden shadow-sm">
+        <div class="blend-banner-strip h-24 sm:h-28 w-full">
+          <img
+            data-asset-id="analytics-harvest-tph"
+            src="035d301a.jpeg"
+            width="1200"
+            height="220"
+            alt="Hasil panen tandan buah segar kelapa sawit di TPH"
+            loading="lazy"
+            class="w-full h-full object-cover object-center golden-photo"
+          />
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
-          <label for="cashScopeSelect" class="text-sageMuted font-medium">Cakupan Analisis:</label>
-          <select id="cashScopeSelect" onchange="recalcCashflow()" class="px-3.5 py-2 rounded-full bg-cream border border-creamLine text-sageDeep font-semibold focus:outline-none focus:border-gold">
-            <option value="all">Seluruh Kebun Terpetakan</option>
-          </select>
+        <div class="p-5 pt-2 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-[10px] uppercase tracking-[0.2em] text-goldDeep font-semibold">Ilmu Ekonomi Usaha Tani Kelapa Sawit</div>
+            <h2 class="font-serif text-3xl text-sageDeep leading-tight">Neraca Kas, Efisiensi Biaya &amp; Saran Ekspansi</h2>
+            <p class="text-xs text-sageMuted">Seluruh perhitungan pendapatan TBS, pengeluaran perawatan, titik impas (BEP), dan rekomendasi ekspansi dikalibrasi otomatis dari data kebun Anda.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
+            <label for="cashScopeSelect" class="text-sageMuted font-medium">Cakupan Analisis:</label>
+            <select id="cashScopeSelect" onchange="recalcCashflow()" class="px-3.5 py-2 rounded-full bg-cream border border-creamLine text-sageDeep font-semibold focus:outline-none focus:border-gold">
+              <option value="all">Seluruh Kebun Terpetakan</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <!-- Graceful Fallback Banner when No Polygon Drawn Yet -->
-      <div id="cashSimBanner" class="hidden rounded-2xl bg-[#FDF9F0] border border-gold/60 p-4 space-y-3 text-xs">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <p class="text-sageDeep font-medium leading-relaxed">
-            Belum ada batas kebun yang dipetakan di Peta 3D. Anda dapat langsung memetakan kebun atau mengisi angka sementara di bawah untuk simulasi perhitungan neraca kas.
-          </p>
-          <button type="button" onclick="switchWorkspaceTab('map'); setTool('polygon');" class="px-3.5 py-1.5 rounded-full bg-sageDeep text-cream font-semibold shrink-0 hover:bg-sageMid transition">
-            Gambar Batas di Peta 3D
-          </button>
+      <!-- Fallback Simulation Strip when no polygon is drawn yet -->
+      <div id="cashSimBanner" class="hidden rounded-2xl bg-[#FDF9F0] border border-gold/55 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div class="space-y-0.5">
+          <div class="font-semibold text-sageDeep">Mode Simulasi Sementara (Belum Ada Poligon di Peta 3D)</div>
+          <p class="text-[11px] text-sageMuted">Anda tetap dapat menghitung neraca kas dengan luas &amp; populasi sementara di kanan, atau gambar batas kebun di Tab 1 agar tersinkron otomatis.</p>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-gold/25 tabular">
-          <div>
-            <label class="block text-[11px] font-semibold text-sageDeep mb-1">Luas Kebun Sementara (Ha)</label>
-            <input id="simAreaHa" type="number" min="0.1" step="0.5" value="5" oninput="recalcCashflow(); saveWorkspace();" class="w-full px-3 py-2 rounded-xl bg-creamCard border border-creamLine text-sageDeep font-semibold focus:outline-none focus:border-gold" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-sageDeep mb-1">Jumlah Pohon Sementara (pokok)</label>
-            <input id="simTreeCount" type="number" min="1" step="10" value="620" oninput="recalcCashflow(); saveWorkspace();" class="w-full px-3 py-2 rounded-xl bg-creamCard border border-creamLine text-sageDeep font-semibold focus:outline-none focus:border-gold" />
-          </div>
+        <div class="flex flex-wrap items-center gap-2 tabular shrink-0">
+          <label class="flex items-center gap-1.5 bg-creamCard border border-creamLine rounded-xl px-2.5 py-1.5">
+            <span class="text-[10px] text-sageMuted">Luas (Ha)</span>
+            <input id="simAreaHa" type="number" min="0.5" step="0.5" value="5" oninput="recalcCashflow(); saveWorkspace();" class="w-14 bg-transparent font-bold text-sageDeep focus:outline-none text-right" />
+          </label>
+          <label class="flex items-center gap-1.5 bg-creamCard border border-creamLine rounded-xl px-2.5 py-1.5">
+            <span class="text-[10px] text-sageMuted">Pokok</span>
+            <input id="simTreeCount" type="number" min="10" step="10" value="620" oninput="recalcCashflow(); saveWorkspace();" class="w-16 bg-transparent font-bold text-sageDeep focus:outline-none text-right" />
+          </label>
         </div>
       </div>
 
       <!-- Synced Estate Data Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs tabular">
-        <div class="p-3.5 rounded-2xl bg-creamCard border border-creamLine">
-          <div class="text-[10px] uppercase tracking-wider text-sageMuted">Luas Dianalisis</div>
-          <div id="cfSyncArea" class="font-serif text-2xl text-sageDeep mt-0.5">0,00 Ha</div>
-          <div id="cfSyncSource" class="text-[10px] text-sageMuted">Sinkron dari Peta 3D</div>
-        </div>
+      <div class="grid grid-cols-4 gap-1 bg-cream p-1 rounded-full border border-creamLine text-[11px] font-semibold">
+        <button id="advTab-model" type="button" onclick="switchAdvancedTab('model')" class="py-1.5 rounded-full bg-sageDeep text-cream">Mesin AI &amp; Citra</button>
+        <button id="advTab-eval" type="button" onclick="switchAdvancedTab('eval')" class="py-1.5 rounded-full text-sageMuted">Evaluasi Akurasi</button>
+        <button id="advTab-export" type="button" onclick="switchAdvancedTab('export')" class="py-1.5 rounded-full text-sageMuted">Ekspor &amp; YOLO</button>
+        <button id="advTab-audit" type="button" onclick="switchAdvancedTab('audit')" class="py-1.5 rounded-full text-sageMuted">Konfigurasi</button>
+      </div>
         <div class="p-3.5 rounded-2xl bg-creamCard border border-creamLine">
           <div class="text-[10px] uppercase tracking-wider text-sageMuted">Populasi Pohon</div>
           <div id="cfSyncTrees" class="font-serif text-2xl text-sageDeep mt-0.5">0 Pokok</div>
@@ -1185,9 +1430,9 @@
               <span id="cfReserveTarget" class="text-[10px] text-sageMuted">Target dana darurat: Rp 0</span>
             </div>
             <div class="w-full h-3 rounded-full bg-cream border border-creamLine overflow-hidden flex">
-              <div id="barAllocCost" class="h-full bg-[#B66E59]" style="width: 45%" title="Biaya Perawatan & Panen"></div>
-              <div id="barAllocReserve" class="h-full bg-gold" style="width: 10%" title="Cadangan Perawatan & Replanting (15% Laba)"></div>
-              <div id="barAllocExpand" class="h-full bg-sageDeep" style="width: 45%" title="Sisa Kas Siap Ekspansi / Laba Pemilik (85% Laba)"></div>
+              <div id="barAllocCost" class="dp-alloc-bar h-full bg-[#B66E59]" style="width: 45%" title="Biaya Perawatan & Panen"></div>
+              <div id="barAllocReserve" class="dp-alloc-bar h-full bg-gold" style="width: 10%" title="Cadangan Perawatan & Replanting (15% Laba)"></div>
+              <div id="barAllocExpand" class="dp-alloc-bar h-full bg-sageDeep" style="width: 45%" title="Sisa Kas Siap Ekspansi / Laba Pemilik (85% Laba)"></div>
             </div>
             <div class="grid grid-cols-3 gap-2 text-[10px] text-sageMuted">
               <div><span class="inline-block w-2 h-2 rounded-full bg-[#B66E59] mr-1"></span>Biaya: <strong id="allocCostPct" class="text-sageDeep">0%</strong></div>
@@ -1315,8 +1560,8 @@
   <!-- =========================================================
        MODAL 1: PENGATURAN LANJUTAN (DEEP LEARNING, CRS & EKSPOR)
   ========================================================= -->
-  <div id="advancedModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onclick="if(event.target===this) closeAdvancedModal()">
-    <div class="w-full max-w-xl rounded-2xl bg-creamCard border border-creamLine p-6 space-y-4 text-xs text-sageDeep shadow-2xl max-h-[90vh] overflow-y-auto thin-scroll">
+  <div id="advancedModal" class="dp-modal-backdrop hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onclick="if(event.target===this) closeAdvancedModal()">
+    <div class="dp-modal-panel w-full max-w-xl rounded-2xl bg-creamCard border border-creamLine p-6 space-y-4 text-xs text-sageDeep shadow-2xl max-h-[90vh] overflow-y-auto thin-scroll">
       <div class="flex items-center justify-between">
         <div>
           <div class="text-[10px] uppercase tracking-[0.18em] text-goldDeep font-semibold">Khusus Tim Teknis / GIS</div>
@@ -1450,60 +1695,22 @@
           <button type="button" onclick="exportYoloDataset()" class="py-2.5 rounded-xl bg-sageDeep text-cream font-semibold hover:bg-sageMid">Dataset YOLO</button>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- =========================================================
-       MODAL 2: KUSTOMISASI FOTO LOKAL LANDING PAGE
-  ========================================================= -->
-  <div id="photoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onclick="if(event.target===this) closePhotoModal()">
-    <div class="w-full max-w-md rounded-2xl bg-creamCard border border-creamLine p-6 space-y-4 text-xs text-sageDeep shadow-2xl">
-      <div class="flex items-center justify-between">
-        <div>
-          <div class="text-[10px] uppercase tracking-[0.18em] text-goldDeep">Aset Fotografis</div>
-          <h3 class="font-serif text-2xl text-sageDeep">Kustomisasi Foto Lokal</h3>
+      <!-- ADV TAB 4: RINGKASAN KONFIGURASI TERKUNCI (READ-ONLY) -->
+      <div id="advBody-audit" class="hidden space-y-3 text-[11px]">
+        <div class="p-3.5 rounded-xl bg-cream border border-creamLine space-y-1.5 text-sageMuted">
+          <div class="font-semibold text-sageDeep">Status Konfigurasi Terkunci (Read-Only)</div>
+          <div>&bull; <strong>Sistem GIS:</strong> WGS84 (EPSG:4326) + proj4js UTM Indonesia (46N–54N / 46S–54S)</div>
+          <div>&bull; <strong>Globe 3D:</strong> MapLibre GL JS v5.1.0 (Proyeksi Globe + Turf.js Geodesik)</div>
+          <div>&bull; <strong>Acuan Regulasi:</strong> 9,0 m &times; 9,0 m (143 pokok/Ha) — tanpa penjarakan manual</div>
+          <div>&bull; <strong>Mesin CV:</strong> Multi-Skala DoG + Star-Canopy + Metric NMS 5,4 m (opsional ONNX / REST API)</div>
+          <div>&bull; <strong>Aset Visual:</strong> 7 Fotografi Golden Hour Permanen (Read-Only)</div>
         </div>
-        <button type="button" onclick="closePhotoModal()" class="px-3 py-1 rounded-full border border-creamLine text-sageMuted hover:text-sageDeep">Tutup</button>
-      </div>
-      <p class="text-[11px] text-sageMuted">Pasang foto perkebunan <em>golden hour</em> resolusi tinggi Anda sendiri untuk pratinjau langsung pada 5 slot halaman profil.</p>
-      <div class="space-y-2">
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-cream border border-creamLine cursor-pointer hover:border-gold">
-          <span class="font-medium">1. Foto Hero Utama</span><span class="text-goldDeep font-semibold">Pilih File</span>
-          <input type="file" accept="image/*" class="hidden" onchange="replaceLandingPhoto('hero', event)" />
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-cream border border-creamLine cursor-pointer hover:border-gold">
-          <span class="font-medium">2. Foto Profil Perkebunan</span><span class="text-goldDeep font-semibold">Pilih File</span>
-          <input type="file" accept="image/*" class="hidden" onchange="replaceLandingPhoto('profil', event)" />
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-cream border border-creamLine cursor-pointer hover:border-gold">
-          <span class="font-medium">3. Foto Kegunaan (TBS)</span><span class="text-goldDeep font-semibold">Pilih File</span>
-          <input type="file" accept="image/*" class="hidden" onchange="replaceLandingPhoto('kegunaan', event)" />
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-cream border border-creamLine cursor-pointer hover:border-gold">
-          <span class="font-medium">4. Foto Udara Pemetaan</span><span class="text-goldDeep font-semibold">Pilih File</span>
-          <input type="file" accept="image/*" class="hidden" onchange="replaceLandingPhoto('pemetaan', event)" />
-        </label>
-        <label class="flex items-center justify-between p-2.5 rounded-xl bg-cream border border-creamLine cursor-pointer hover:border-gold">
-          <span class="font-medium">5. Foto Cakrawala Footer</span><span class="text-goldDeep font-semibold">Pilih File</span>
-          <input type="file" accept="image/*" class="hidden" onchange="replaceLandingPhoto('footer', event)" />
-        </label>
-      </div>
-      <button type="button" onclick="resetLandingPhotos()" class="w-full py-2 rounded-full border border-creamLine text-sageMuted hover:text-sageDeep hover:border-gold font-semibold transition">
-        Kembalikan Foto Bawaan
-      </button>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL 3: KONFIRMASI RESET PROYEK (NO NATIVE confirm())
-  ========================================================= -->
-  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onclick="if(event.target===this) closeResetModal()">
-    <div class="w-full max-w-sm rounded-2xl bg-creamCard border border-creamLine p-6 space-y-4 text-xs text-sageDeep shadow-2xl">
-      <h3 class="font-serif text-2xl text-sageDeep">Mulai Kebun Baru?</h3>
-      <p class="text-sageMuted leading-relaxed">Seluruh batas kebun, titik pohon tersimpan, dan hasil deteksi sementara akan dibersihkan dari Globe 3D.</p>
-      <div class="flex gap-2 justify-end">
-        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-full border border-creamLine text-sageMuted">Batal</button>
-        <button type="button" onclick="confirmResetWorkspace()" class="px-4 py-2 rounded-full bg-rose-600 text-white font-semibold hover:bg-rose-700">Ya, Bersihkan Peta</button>
+        <div class="flex justify-end">
+          <button type="button" onclick="closeAdvancedModal(); openResetModal();" class="px-4 py-2 rounded-full border border-rose-300 text-rose-700 font-semibold hover:bg-rose-50">
+            Reset Data Kebun
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1513,18 +1720,61 @@
 
   <script>
     // =========================================================
+    //  0. CONFIGURATION PRESERVATION SNAPSHOT & PERMANENT ASSET LOCK
+    //     (Read-only audit record — all GIS, AI, MapLibre & Neraca Kas
+    //      calibrations preserved intact without reset)
+    // =========================================================
+    const DIGIPALM_CONFIG_BACKUP = Object.freeze({
+      version: '7.1.0-visual-lock',
+      storageKey: 'digipalm_globe3d_v7',
+      gis: Object.freeze({
+        crsDefault: 'EPSG:4326',
+        webMercator: 'EPSG:3857',
+        indonesiaUtmZones: 'EPSG:32646-32654 / EPSG:32746-32754 (proj4js)',
+        geodesicEngine: 'Turf.js v6.5.0',
+        regulatoryCapPerHa: 143,
+        regulatorySpacingM: '9.0 x 9.0'
+      }),
+      mapEngine: Object.freeze({
+        library: 'MapLibre GL JS v5.1.0',
+        projection: 'globe',
+        basemaps: ['hybrid', 'satellite', 'sentinel', 'osm', 'google-optional'],
+        cleanFirstLoad: true
+      }),
+      aiVision: Object.freeze({
+        defaultEngine: 'Multi-Scale Separable DoG + Radial Frond Star-Canopy + Physical Metric NMS (5.4m)',
+        optionalEngines: ['ONNX Runtime Web (.onnx)', 'REST Inference API'],
+        stagingRequired: true
+      }),
+      economics: Object.freeze({
+        module: 'Neraca Kas + BEP + R/C Ratio + 12-Month Cash Flow + 3-Path Expansion Advisor',
+        reserveShare: 0.15,
+        expandShare: 0.85,
+        emergencyMultiplier: 3,
+        safeInstallmentCap: 0.35
+      })
+    });
+
+    const DIGIPALM_PERMANENT_ASSETS = Object.freeze({
+      version: '2.0.0-locked',
+      readOnly: true,
+      assetDirectory: 'assets/photography/golden-hour/',
+      items: Object.freeze({
+        'hero-plantation': '9e4a8f8d.jpeg',
+        'about-avenue': 'dd35b10f.jpeg',
+        'features-fronds': 'cffc1976.jpeg',
+        'mapping-aerial': '8078e899.jpeg',
+        'ai-nadir-crowns': 'fba7c936.jpeg',
+        'analytics-harvest-tph': '035d301a.jpeg',
+        'footer-horizon': '2114fd1f.jpeg'
+      })
+    });
+
+    // =========================================================
     //  1. CONSTANTS, STATE & PROJ4 INDONESIA CRS
     // =========================================================
-    const STORAGE_KEY = 'digipalm_globe3d_v7';
-    const REG_CAP_PER_HA = 143; // Acuan regulasi 9,0 m x 9,0 m segitiga sama sisi
-    const DEFAULT_PHOTOS = {
-      hero: '9e4a8f8d.jpeg',
-      profil: 'dd35b10f.jpeg',
-      kegunaan: 'cffc1976.jpeg',
-      pemetaan: '8078e899.jpeg',
-      footer: '2114fd1f.jpeg'
-    };
-
+    const STORAGE_KEY = DIGIPALM_CONFIG_BACKUP.storageKey;
+    const REG_CAP_PER_HA = DIGIPALM_CONFIG_BACKUP.gis.regulatoryCapPerHa;
     const BASEMAPS = {
       hybrid: { label: 'Satelit 3D Hybrid', maxNativeZoom: 18 },
       satellite: { label: 'Satelit Murni', maxNativeZoom: 18 },
@@ -1585,7 +1835,15 @@
     function switchWorkspaceTab(tab) {
       currentWorkspaceTab = tab;
       ['map', 'cash', 'inv'].forEach(k => {
-        document.getElementById('wsPanel-' + k)?.classList.toggle('hidden', k !== tab);
+        const panel = document.getElementById('wsPanel-' + k);
+        if (panel) {
+          panel.classList.toggle('hidden', k !== tab);
+          if (k === tab) {
+            panel.classList.remove('tab-panel-enter');
+            void panel.offsetWidth;
+            panel.classList.add('tab-panel-enter');
+          }
+        }
         const btn = document.getElementById('wsTab-' + k);
         if (btn) {
           btn.className = k === tab
@@ -1599,7 +1857,7 @@
           if (map) map.resize();
         });
       } else if (tab === 'cash') {
-        recalcCashflow();
+        recalcCashflow(true);
       } else if (tab === 'inv') {
         renderInventoryTable();
       }
@@ -1628,8 +1886,89 @@
     }
 
     // =========================================================
-    //  2. UI HELPERS, NAVIGATION & MODALS
+    //  2. UI HELPERS, MOTION SYSTEM, NAVIGATION & MODALS
     // =========================================================
+    const prefersReducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function setButtonLoading(btnEl, isLoading, loadingLabel) {
+      if (!btnEl) return;
+      if (isLoading) {
+        if (!btnEl.dataset.origHtml) btnEl.dataset.origHtml = btnEl.innerHTML;
+        btnEl.disabled = true;
+        btnEl.classList.add('is-loading');
+        if (loadingLabel) btnEl.textContent = loadingLabel;
+      } else {
+        btnEl.disabled = false;
+        btnEl.classList.remove('is-loading');
+        if (btnEl.dataset.origHtml) {
+          btnEl.innerHTML = btnEl.dataset.origHtml;
+          delete btnEl.dataset.origHtml;
+        }
+      }
+    }
+
+    function animateNumericText(el, targetValue, formatter, duration = 300) {
+      if (!el) return;
+      const numTarget = Number(targetValue) || 0;
+      if (prefersReducedMotion()) {
+        el.textContent = formatter(numTarget);
+        el.dataset.lastVal = String(numTarget);
+        return;
+      }
+      const startVal = el.dataset.lastVal !== undefined ? Number(el.dataset.lastVal) : 0;
+      el.dataset.lastVal = String(numTarget);
+      if (Math.abs(numTarget - startVal) < 0.0001) {
+        el.textContent = formatter(numTarget);
+        return;
+      }
+      const t0 = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = formatter(startVal + (numTarget - startVal) * eased);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function initPermanentAssetsAndImageFade() {
+      document.querySelectorAll('img[data-asset-id]').forEach(img => {
+        const key = img.getAttribute('data-asset-id');
+        const lockedSrc = DIGIPALM_PERMANENT_ASSETS.items[key];
+        if (lockedSrc && img.getAttribute('src') !== lockedSrc) {
+          img.setAttribute('src', lockedSrc);
+        }
+        const revealImg = () => img.classList.add('is-loaded');
+        if (img.complete && img.naturalWidth > 0) {
+          revealImg();
+        } else {
+          img.addEventListener('load', revealImg, { once: true });
+          img.addEventListener('error', revealImg, { once: true });
+        }
+      });
+    }
+
+    function toggleMobileDrawer(forceState) {
+      const drawer = document.getElementById('mobileNavDrawer');
+      if (!drawer) return;
+      const open = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('is-open');
+      drawer.classList.toggle('is-open', open);
+    }
+
+    function openModalAnimated(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      requestAnimationFrame(() => el.classList.add('is-open'));
+    }
+
+    function closeModalAnimated(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('is-open');
+      setTimeout(() => { if (!el.classList.contains('is-open')) el.classList.add('hidden'); }, 220);
+    }
+
     let toastTimer = null;
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -1645,7 +1984,7 @@
 
     function initScrollReveal() {
       const els = document.querySelectorAll('.reveal');
-      if (!('IntersectionObserver' in window)) {
+      if (!('IntersectionObserver' in window) || prefersReducedMotion()) {
         els.forEach(el => el.classList.add('is-visible'));
         return;
       }
@@ -1656,7 +1995,7 @@
             io.unobserve(en.target);
           }
         });
-      }, { threshold: 0.05, rootMargin: '80px 0px' });
+      }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
       els.forEach(el => io.observe(el));
     }
 
@@ -1707,32 +2046,14 @@
       }
     }
 
-    function openPhotoModal() { document.getElementById('photoModal').classList.remove('hidden'); }
-    function closePhotoModal() { document.getElementById('photoModal').classList.add('hidden'); }
-    function replaceLandingPhoto(slot, e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const img = document.getElementById('photo-' + slot);
-      if (img) img.src = URL.createObjectURL(file);
-      toast(`Foto ${slot} diperbarui.`);
-      e.target.value = '';
-    }
-    function resetLandingPhotos() {
-      Object.entries(DEFAULT_PHOTOS).forEach(([k, url]) => {
-        const img = document.getElementById('photo-' + k);
-        if (img) img.src = url;
-      });
-      toast('Seluruh foto dikembalikan ke aset bawaan.');
-    }
-
     function openAdvancedModal(tab = 'model') {
       document.getElementById('googleApiKeyInput').value = googleApiKey;
       switchAdvancedTab(tab);
-      document.getElementById('advancedModal').classList.remove('hidden');
+      openModalAnimated('advancedModal');
     }
-    function closeAdvancedModal() { document.getElementById('advancedModal').classList.add('hidden'); }
+    function closeAdvancedModal() { closeModalAnimated('advancedModal'); }
     function switchAdvancedTab(tab) {
-      ['model', 'eval', 'export'].forEach(k => {
+      ['model', 'eval', 'export', 'audit'].forEach(k => {
         document.getElementById('advBody-' + k).classList.toggle('hidden', k !== tab);
         document.getElementById('advTab-' + k).className = k === tab
           ? 'py-1.5 rounded-full bg-sageDeep text-cream'
@@ -2086,6 +2407,8 @@
         map.flyTo({ center: [parseFloat(coord[2]), parseFloat(coord[1])], zoom: 17.5, pitch: 25, duration: 1500 });
         return;
       }
+      const searchBtn = document.querySelector('button[onclick="searchMapLocation()"]');
+      setButtonLoading(searchBtn, true, 'Mencari...');
       try {
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
         const d = await res.json();
@@ -2097,6 +2420,8 @@
         }
       } catch (e) {
         toast('Gagal menghubungi layanan pencarian lokasi.');
+      } finally {
+        setButtonLoading(searchBtn, false);
       }
     }
 
@@ -2580,7 +2905,7 @@
       recalcCashflow();
     }
 
-    function recalcCashflow() {
+    function recalcCashflow(animateKpis = false) {
       const sc = getCashScopeData();
       document.getElementById('cashSimBanner').classList.toggle('hidden', !sc.isSimulated);
 
@@ -2642,11 +2967,19 @@
 
       // 4 Summary KPI Cards
       const costPctRev = revBln > 0 ? (totalCostBln / revBln) * 100 : 0;
-      document.getElementById('kpiRevMonth').textContent = fmtRp(revBln);
+      if (animateKpis) {
+        animateNumericText(document.getElementById('kpiRevMonth'), revBln, fmtRp);
+        animateNumericText(document.getElementById('kpiCostMonth'), totalCostBln, fmtRp);
+        animateNumericText(document.getElementById('kpiNetMonth'), netBln, fmtRp);
+        animateNumericText(document.getElementById('kpiRcValue'), rcRatio, v => `${fmtNum(v, 2)}x`);
+      } else {
+        document.getElementById('kpiRevMonth').textContent = fmtRp(revBln);
+        document.getElementById('kpiCostMonth').textContent = fmtRp(totalCostBln);
+        document.getElementById('kpiNetMonth').textContent = fmtRp(netBln);
+        document.getElementById('kpiRcValue').textContent = `${fmtNum(rcRatio, 2)}x`;
+      }
       document.getElementById('kpiRevYear').textContent = `${fmtRp(revBln * 12)} / tahun`;
-      document.getElementById('kpiCostMonth').textContent = fmtRp(totalCostBln);
       document.getElementById('kpiCostYear').textContent = `${fmtRp(totalCostBln * 12)} / tahun (${fmtNum(costPctRev, 1)}% dari omzet)`;
-      document.getElementById('kpiNetMonth').textContent = fmtRp(netBln);
       document.getElementById('kpiNetYear').textContent = `${fmtRp(netBln * 12)} / tahun`;
 
       const netCard = document.getElementById('kpiNetCard');
@@ -2755,10 +3088,10 @@
         lineCoords.push(`${cx.toFixed(1)},${cy.toFixed(1)}`);
 
         barsSvg += `
-          <rect x="${x0.toFixed(1)}" y="${(padT + plotH - hRev).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, hRev).toFixed(1)}" rx="3" fill="#1A2F24">
+          <rect class="dp-svg-bar" x="${x0.toFixed(1)}" y="${(padT + plotH - hRev).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, hRev).toFixed(1)}" rx="3" fill="#1A2F24">
             <title>${p.m} · Pendapatan: ${fmtRp(p.rev)} | Pengeluaran: ${fmtRp(p.cost)} | Laba: ${fmtRp(p.net)}</title>
           </rect>
-          <rect x="${(x0 + bw + 2).toFixed(1)}" y="${(padT + plotH - hCost).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, hCost).toFixed(1)}" rx="3" fill="#B66E59">
+          <rect class="dp-svg-bar" x="${(x0 + bw + 2).toFixed(1)}" y="${(padT + plotH - hCost).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2, hCost).toFixed(1)}" rx="3" fill="#B66E59">
             <title>${p.m} · Pengeluaran: ${fmtRp(p.cost)}</title>
           </rect>
           <text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#5D7666" font-size="9.5" font-weight="600">${p.m}</text>
@@ -3463,7 +3796,7 @@
       // STEP 2: Menyiapkan citra (Priority 1: Uploaded Orthophoto intersecting block; Priority 2: Auto Esri Satellite Stitch)
       setSimpleProgress(2, 'active');
       const btn = document.getElementById('btnRunAi');
-      btn.disabled = true;
+      setButtonLoading(btn, true, 'Menganalisis Tajuk Sawit...');
 
       let workRaster = null;
       const polyFeat = turf.polygon([toTurfRing(blk.polygon)]);
@@ -3477,7 +3810,7 @@
         workRaster = await stitchEsriSatelliteForPolygon(blk.polygon);
       }
       if (!workRaster) {
-        btn.disabled = false;
+        setButtonLoading(btn, false);
         setSimpleProgress(2, 'error');
         showAiNotice(
           'Citra satelit tidak dapat diambil saat ini. Silakan unggah gambar udara / orthophoto drone kebun Anda.',
@@ -3489,7 +3822,7 @@
 
       const q = auditAcquiredImagery(workRaster);
       if (q.plainQuality === 'Kurang Jelas') {
-        btn.disabled = false;
+        setButtonLoading(btn, false);
         setSimpleProgress(2, 'error');
         showAiNotice(
           'Area kebun berhasil dipilih, tetapi kualitas gambar belum cukup jelas untuk mengenali setiap pohon. Silakan gunakan area lebih kecil atau unggah orthophoto drone.',
@@ -3603,7 +3936,7 @@
           `<button type="button" onclick="runAiDetectionPipeline()" class="px-4 py-2 rounded-full bg-sageDeep text-cream font-semibold">Ulangi Deteksi</button>`
         );
       } finally {
-        btn.disabled = false;
+        setButtonLoading(btn, false);
       }
     }
 
@@ -3834,21 +4167,8 @@
       } catch (e) {}
     }
 
-    function loadWorkspace() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const d = JSON.parse(raw);
-        if (d.estateName) document.getElementById('estateNameInput').value = d.estateName;
-        if (Array.isArray(d.blocks) && d.blocks.length) blocks = d.blocks;
-        if (d.activeBlockId) activeBlockId = d.activeBlockId;
-        if (d.balInfraHa != null) document.getElementById('balInfraHa').value = d.balInfraHa;
-        if (d.balHcvHa != null) document.getElementById('balHcvHa').value = d.balHcvHa;
-      } catch (e) {}
-    }
-
-    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
-    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function openResetModal() { openModalAnimated('resetModal'); }
+    function closeResetModal() { closeModalAnimated('resetModal'); }
     function confirmResetWorkspace() {
       localStorage.removeItem(STORAGE_KEY);
       blocks = [{ id: 1, code: 'Blok 01', polygon: [], trees: [] }];
@@ -4010,6 +4330,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       initProj4Indonesia();
       loadWorkspace();
+      initPermanentAssetsAndImageFade();
       initScrollReveal();
       renderAllWorkspace();
     });

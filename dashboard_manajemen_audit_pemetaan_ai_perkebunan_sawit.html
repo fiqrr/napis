@@ -243,16 +243,54 @@
     .blend-footer-horizon {
       position: relative;
       overflow: hidden;
+      background-image: url("./assets/mapping-background.webp");
+      background-size: cover;
+      background-position: center;
       -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 32%, #000 82%, transparent 100%);
       mask-image: linear-gradient(180deg, transparent 0%, #000 32%, #000 82%, transparent 100%);
+    }
+
+    /* Ambient GitHub Pages-Compatible CSS Background Layers (Relative Paths) */
+    .hero-ambient-bg {
+      position: relative;
+    }
+    .hero-ambient-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image: linear-gradient(180deg, rgba(247, 245, 239, 0.94) 0%, rgba(247, 245, 239, 0.90) 65%, #F7F5EF 100%), url("./assets/hero-palm.webp");
+      background-size: cover;
+      background-position: center;
+      pointer-events: none;
+    }
+
+    .mapping-ambient-bg {
+      position: relative;
+    }
+    .mapping-ambient-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: linear-gradient(180deg, rgba(252, 251, 248, 0.93) 0%, rgba(247, 245, 239, 0.95) 100%), url("./assets/mapping-background.webp");
+      background-size: cover;
+      background-position: center;
+      pointer-events: none;
+    }
+    .mapping-ambient-bg > * {
+      position: relative;
+      z-index: 1;
     }
 
     .golden-photo {
       filter: contrast(1.03) saturate(0.97) brightness(0.99);
       opacity: 0;
-      transition: opacity var(--dur-image) var(--ease-standard);
+      transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
     }
-    .golden-photo.is-loaded {
+    .golden-photo.is-loaded,
+    .golden-photo--hero {
       opacity: 1;
     }
 
@@ -405,7 +443,7 @@
   <div id="landingView" class="view-panel view-active">
 
     <!-- HERO SECTION -->
-    <section id="beranda" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-16 lg:pb-24">
+    <section id="beranda" class="hero-ambient-bg max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-16 lg:pb-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
         <div class="lg:col-span-6 space-y-6">
           <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-creamCard border border-creamLine text-[11px] font-medium text-goldDeep">
@@ -456,13 +494,13 @@
             <img
               id="photo-hero"
               data-asset-id="hero-plantation"
-              src="9e4a8f8d.jpeg"
-              width="1200"
-              height="825"
+              src="./assets/hero-palm.webp"
+              width="1920"
+              height="1080"
               alt="Lanskap perkebunan kelapa sawit Indonesia saat golden hour pagi berkabut"
               loading="eager"
               fetchpriority="high"
-              class="w-full h-full object-cover golden-photo"
+              class="w-full h-full object-cover golden-photo golden-photo--hero is-loaded"
             />
           </div>
         </div>
@@ -477,9 +515,9 @@
             <img
               id="photo-profil"
               data-asset-id="about-avenue"
-              src="dd35b10f.jpeg"
-              width="960"
-              height="720"
+              src="./assets/plantation.webp"
+              width="1600"
+              height="1200"
               alt="Lorong barisan pohon kelapa sawit terawat dengan cahaya matahari pagi"
               loading="lazy"
               class="w-full h-full object-cover golden-photo"
@@ -557,9 +595,9 @@
               <img
                 id="photo-kegunaan"
                 data-asset-id="features-fronds"
-                src="cffc1976.jpeg"
-                width="800"
-                height="1000"
+                src="./assets/palm-detail.webp"
+                width="1600"
+                height="1067"
                 alt="Detail pelepah dan tandan buah segar kelapa sawit pada cahaya golden hour"
                 loading="lazy"
                 class="w-full h-full object-cover golden-photo"
@@ -571,7 +609,7 @@
     </section>
 
     <!-- ARSITEKTUR GLOBE 3D (#pemetaan) -->
-    <section id="pemetaan" class="border-t border-creamLine py-16 lg:py-24 bg-creamCard/60">
+    <section id="pemetaan" class="mapping-ambient-bg border-t border-creamLine py-16 lg:py-24 bg-creamCard/60">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div class="lg:col-span-6 space-y-5 reveal">
           <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-goldDeep">Eksplorasi Globe Bumi 3D</span>
@@ -599,9 +637,9 @@
             <img
               id="photo-pemetaan"
               data-asset-id="mapping-aerial"
-              src="8078e899.jpeg"
-              width="1200"
-              height="750"
+              src="./assets/aerial-estate.webp"
+              width="1920"
+              height="1080"
               alt="Foto udara blok perkebunan kelapa sawit dan jalan koleksi saat golden hour"
               loading="lazy"
               class="w-full h-full object-cover golden-photo"
@@ -619,9 +657,9 @@
             <img
               id="photo-ai"
               data-asset-id="ai-nadir-crowns"
-              src="fba7c936.jpeg"
-              width="1200"
-              height="825"
+              src="./assets/ai-detection.webp"
+              width="1920"
+              height="1080"
               alt="Citra udara tegak lurus 90 derajat tajuk bintang pohon kelapa sawit untuk deteksi AI"
               loading="lazy"
               class="w-full h-full object-cover golden-photo"
@@ -674,9 +712,9 @@
             <img
               id="photo-analitik"
               data-asset-id="analytics-harvest-tph"
-              src="035d301a.jpeg"
-              width="1200"
-              height="750"
+              src="./assets/golden-hour.webp"
+              width="1600"
+              height="1067"
               alt="Tempat Pengumpulan Hasil panen tandan buah segar kelapa sawit pada cahaya golden hour"
               loading="lazy"
               class="w-full h-full object-cover golden-photo"
@@ -756,9 +794,9 @@
           <img
             id="photo-footer"
             data-asset-id="footer-horizon"
-            src="2114fd1f.jpeg"
-            width="1400"
-            height="220"
+            src="./assets/mapping-background.webp"
+            width="2100"
+            height="900"
             alt="Cakrawala perkebunan kelapa sawit saat senja golden hour"
             loading="lazy"
             class="w-full h-full object-cover object-center golden-photo"
@@ -963,9 +1001,9 @@
           <div class="blend-banner-strip h-20 w-full">
             <img
               data-asset-id="ai-nadir-crowns"
-              src="fba7c936.jpeg"
-              width="640"
-              height="160"
+              src="./assets/ai-detection.webp"
+              width="1920"
+              height="1080"
               alt="Perspektif udara tajuk kelapa sawit untuk analisis AI"
               loading="lazy"
               class="w-full h-full object-cover object-center golden-photo"
@@ -1162,9 +1200,9 @@
         <div class="blend-banner-strip h-24 sm:h-28 w-full">
           <img
             data-asset-id="analytics-harvest-tph"
-            src="035d301a.jpeg"
-            width="1200"
-            height="220"
+            src="./assets/golden-hour.webp"
+            width="1600"
+            height="1067"
             alt="Hasil panen tandan buah segar kelapa sawit di TPH"
             loading="lazy"
             class="w-full h-full object-cover object-center golden-photo"
@@ -1205,12 +1243,11 @@
 
       <!-- Synced Estate Data Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs tabular">
-      <div class="grid grid-cols-4 gap-1 bg-cream p-1 rounded-full border border-creamLine text-[11px] font-semibold">
-        <button id="advTab-model" type="button" onclick="switchAdvancedTab('model')" class="py-1.5 rounded-full bg-sageDeep text-cream">Mesin AI &amp; Citra</button>
-        <button id="advTab-eval" type="button" onclick="switchAdvancedTab('eval')" class="py-1.5 rounded-full text-sageMuted">Evaluasi Akurasi</button>
-        <button id="advTab-export" type="button" onclick="switchAdvancedTab('export')" class="py-1.5 rounded-full text-sageMuted">Ekspor &amp; YOLO</button>
-        <button id="advTab-audit" type="button" onclick="switchAdvancedTab('audit')" class="py-1.5 rounded-full text-sageMuted">Konfigurasi</button>
-      </div>
+        <div class="p-3.5 rounded-2xl bg-creamCard border border-creamLine">
+          <div class="text-[10px] uppercase tracking-wider text-sageMuted">Luas Lahan Analisis</div>
+          <div id="cfSyncArea" class="font-serif text-2xl text-sageDeep mt-0.5">0,00 Ha</div>
+          <div id="cfSyncSource" class="text-[10px] text-sageMuted">Sinkron dari Peta 3D</div>
+        </div>
         <div class="p-3.5 rounded-2xl bg-creamCard border border-creamLine">
           <div class="text-[10px] uppercase tracking-wider text-sageMuted">Populasi Pohon</div>
           <div id="cfSyncTrees" class="font-serif text-2xl text-sageDeep mt-0.5">0 Pokok</div>
@@ -1756,17 +1793,17 @@
     });
 
     const DIGIPALM_PERMANENT_ASSETS = Object.freeze({
-      version: '2.0.0-locked',
+      version: '2.1.0-gh-pages-locked',
       readOnly: true,
-      assetDirectory: 'assets/photography/golden-hour/',
+      assetDirectory: './assets/',
       items: Object.freeze({
-        'hero-plantation': '9e4a8f8d.jpeg',
-        'about-avenue': 'dd35b10f.jpeg',
-        'features-fronds': 'cffc1976.jpeg',
-        'mapping-aerial': '8078e899.jpeg',
-        'ai-nadir-crowns': 'fba7c936.jpeg',
-        'analytics-harvest-tph': '035d301a.jpeg',
-        'footer-horizon': '2114fd1f.jpeg'
+        'hero-plantation': './assets/hero-palm.webp',
+        'about-avenue': './assets/plantation.webp',
+        'features-fronds': './assets/palm-detail.webp',
+        'mapping-aerial': './assets/aerial-estate.webp',
+        'ai-nadir-crowns': './assets/ai-detection.webp',
+        'analytics-harvest-tph': './assets/golden-hour.webp',
+        'footer-horizon': './assets/mapping-background.webp'
       })
     });
 
@@ -1932,14 +1969,15 @@
     }
 
     function initPermanentAssetsAndImageFade() {
-      document.querySelectorAll('img[data-asset-id]').forEach(img => {
+      const imgs = document.querySelectorAll('img[data-asset-id]');
+      imgs.forEach(img => {
         const key = img.getAttribute('data-asset-id');
         const lockedSrc = DIGIPALM_PERMANENT_ASSETS.items[key];
         if (lockedSrc && img.getAttribute('src') !== lockedSrc) {
           img.setAttribute('src', lockedSrc);
         }
         const revealImg = () => img.classList.add('is-loaded');
-        if (img.complete && img.naturalWidth > 0) {
+        if (img.id === 'photo-hero' || prefersReducedMotion() || (img.complete && img.naturalWidth > 0)) {
           revealImg();
         } else {
           img.addEventListener('load', revealImg, { once: true });
